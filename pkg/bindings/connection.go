@@ -38,8 +38,8 @@ type Connection struct {
 type valueKey string
 
 const (
-	clientKey  = valueKey("Client")
-	versionKey = valueKey("ServiceVersion")
+	ClientKey  = valueKey("Client")
+	VersionKey = valueKey("ServiceVersion")
 )
 
 type ConnectError struct {
@@ -60,15 +60,15 @@ func newConnectError(err error) error {
 
 // GetClient from context build by NewConnection()
 func GetClient(ctx context.Context) (*Connection, error) {
-	if c, ok := ctx.Value(clientKey).(*Connection); ok {
+	if c, ok := ctx.Value(ClientKey).(*Connection); ok {
 		return c, nil
 	}
-	return nil, fmt.Errorf("%s not set in context", clientKey)
+	return nil, fmt.Errorf("%s not set in context", ClientKey)
 }
 
 // ServiceVersion from context build by NewConnection()
 func ServiceVersion(ctx context.Context) *semver.Version {
-	if v, ok := ctx.Value(versionKey).(*semver.Version); ok {
+	if v, ok := ctx.Value(VersionKey).(*semver.Version); ok {
 		return v
 	}
 	return new(semver.Version)
@@ -136,12 +136,12 @@ func NewConnectionWithIdentity(ctx context.Context, uri string, identity string,
 		return nil, fmt.Errorf("unable to create connection. %q is not a supported schema", _url.Scheme)
 	}
 
-	ctx = context.WithValue(ctx, clientKey, &connection)
+	ctx = context.WithValue(ctx, ClientKey, &connection)
 	serviceVersion, err := pingNewConnection(ctx)
 	if err != nil {
 		return nil, newConnectError(err)
 	}
-	ctx = context.WithValue(ctx, versionKey, serviceVersion)
+	ctx = context.WithValue(ctx, VersionKey, serviceVersion)
 	return ctx, nil
 }
 
